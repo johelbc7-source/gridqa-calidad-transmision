@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridQA Calidad Transmisión — Control QA/QC Torres de Alta Tensión</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-hover: #0a355c;
+      --accent: #0d9488;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header .meta {
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover, .btn:hover { background: var(--primary-hover); }
+    button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    button.secondary:hover { background: var(--surface-alt); }
+    button.accent { background: var(--accent); }
+    button.danger { background: var(--danger); }
+    button.small { padding: 5px 9px; font-size: 0.8rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: calc(100vh - 60px);
+    }
+
+    nav {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    nav button.nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    nav button.nav-btn.active {
+      background: #e0f2fe;
+      color: var(--primary);
+    }
+
+    main {
+      padding: 20px;
+      max-width: 1320px;
+      width: 100%;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .kpi .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 70px; resize: vertical; }
+
+    .form-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .b-ok { background: #dcfce7; color: var(--ok); }
+    .b-warn { background: #fef3c7; color: var(--warn); }
+    .b-danger { background: #fee2e2; color: var(--danger); }
+    .b-info { background: #e0f2fe; color: var(--primary); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      nav {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      nav button.nav-btn { width: auto; white-space: nowrap; }
+    }
+
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      .layout { display: block; }
+      main { padding: 0; max-width: 100%; }
+      .section { display: block !important; }
+      .card { break-inside: avoid; border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="hdr-proyecto">GridQA Calidad Transmisión — Líneas de Alta Tensión</h1>
+      <div class="meta" id="hdr-sub">Jefatura de Calidad (QA/QC) · Guardado local automático en navegador</div>
+    </div>
+    <div class="header-actions no-print">
+      <button class="accent small" onclick="exportCSV()">Exportar Excel (CSV)</button>
+      <button class="secondary small" onclick="exportJSON()">Respaldo (.JSON)</button>
+      <button class="secondary small" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="no-print">
+      <button class="nav-btn active" data-tab="torres" onclick="switchTab('torres', this)">1. Torres y Cimentación</button>
+      <button class="nav-btn" data-tab="protocolos" onclick="switchTab('protocolos', this)">2. Liberaciones / QA/QC</button>
+      <button class="nav-btn" data-tab="ncr" onclick="switchTab('ncr', this)">3. No Conformidades (NCR)</button>
+      <button class="nav-btn" data-tab="config" onclick="switchTab('config', this)">4. Proyecto y Respaldos</button>
+    </nav>
+
+    <main>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Torres Registradas</div>
+          <div class="value" id="kpi-torres">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Liberaciones Aprobadas</div>
+          <div class="value" id="kpi-aprob">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">NCR Abiertas</div>
+          <div class="value" id="kpi-ncr">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Hitos en Campo</div>
+          <div class="value" id="kpi-hitos">0</div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 1: TORRES -->
+      <section id="sec-torres" class="section active">
+        <div class="card">
+          <h2>Registro de Torre y Estado de Construcción</h2>
+          <form id="form-torre" onsubmit="saveTorre(event)">
+            <input type="hidden" id="torre-id" />
+            <div class="grid-form">
+              <label>Código / N° de Torre*
+                <input type="text" id="t-codigo" placeholder="Ej. T-001" required />
+              </label>
+              <label>Tipo de Estructura
+                <input type="text" id="t-tipo" placeholder="Ej. Suspensión / Anclaje / Remate" />
+              </label>
+              <label>Etapa Actual
+                <select id="t-etapa">
+                  <option>Accesos y Replanteo</option>
+                  <option>Excavación</option>
+                  <option>Armadura y Parrilla</option>
+                  <option>Vaciado de Concreto</option>
+                  <option>Curado y Rotura Probetas</option>
+                  <option>Montaje de Estructura</option>
+                  <option>Tendido y Puesta a Tierra</option>
+                  <option>Liberada / Completada</option>
+                </select>
+              </label>
+              <label>Resistencia Concreto (f'c kg/cm²)
+                <input type="text" id="t-fc" placeholder="Ej. 210 o 280" />
+              </label>
+              <label>Estado QA/QC
+                <select id="t-estado">
+                  <option value="En proceso">En proceso</option>
+                  <option value="Observado">Observado</option>
+                  <option value="Aprobado">Aprobado</option>
+                </select>
+              </label>
+              <label>Fecha Última Inspección
+                <input type="date" id="t-fecha" />
+              </label>
+            </div>
+            <label style="margin-top:10px;">Observaciones de Campo (excavación, verticalidad, torque, probetas)
+              <textarea id="t-obs" placeholder="Detalles de inspección, coordenadas, contratista o pendientes..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Guardar Torre</button>
+              <button type="button" class="secondary" onclick="resetTorreForm()">Limpiar</button>
+              <span class="status-msg" id="msg-torre"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="margin:0; border:none; padding:0;">Listado de Torres</h2>
+            <input type="search" id="buscar-torre" placeholder="Buscar torre o etapa..." oninput="renderTorres()" style="max-width:260px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Torre</th>
+                  <th>Tipo</th>
+                  <th>Etapa</th>
+                  <th>f'c</th>
+                  <th>Estado</th>
+                  <th>Fecha</th>
+                  <th>Observaciones</th>
+                  <th class="no-print">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-torres"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: PROTOCOLOS / LIBERACIONES -->
+      <section id="sec-protocolos" class="section">
+        <div class="card">
+          <h2>Protocolos y Liberaciones de Calidad (QA/QC)</h2>
+          <form id="form-prot" onsubmit="saveProt(event)">
+            <input type="hidden" id="prot-id" />
+            <div class="grid-form">
+              <label>N° de Protocolo / Dossier*
+                <input type="text" id="p-num" placeholder="Ej. PRO-CIM-014" required />
+              </label>
+              <label>Torre Asociada*
+                <input type="text" id="p-torre" placeholder="Ej. T-001" required />
+              </label>
+              <label>Especialidad / Actividad
+                <select id="p-esp">
+                  <option>Replanteo Topográfico</option>
+                  <option>Excavación y Nivelación</option>
+                  <option>Acero de Refuerzo</option>
+                  <option>Vaciado de Concreto</option>
+                  <option>Ensayo de Compresión (Probetas)</option>
+                  <option>Montaje y Torque de Pernos</option>
+                  <option>Resistencia de Puesta a Tierra</option>
+                </select>
+              </label>
+              <label>Resultado / Dictamen
+                <select id="p-res">
+                  <option value="Aprobado">Aprobado</option>
+                  <option value="Con observaciones">Con observaciones</option>
+                  <option value="Rechazado">Rechazado</option>
+                </select>
+              </label>
+              <label>Fecha de Liberación
+                <input type="date" id="p-fecha" />
+              </label>
+              <label>Responsable / Inspector
+                <input type="text" id="p-resp" placeholder="Nombre del inspector o jefe" />
+              </label>
+            </div>
+            <label style="margin-top:10px;">Notas Técnicas / Referencia de Norma o Plano
+              <textarea id="p-notas" placeholder="Plano rev., certificado de calidad, ensayo, etc."></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Guardar Protocolo</button>
+              <button type="button" class="secondary" onclick="resetProtForm()">Limpiar</button>
+              <span class="status-msg" id="msg-prot"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Historial de Protocolos</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Torre</th>
+                  <th>Actividad</th>
+                  <th>Resultado</th>
+                  <th>Fecha</th>
+                  <th>Responsable</th>
+                  <th>Notas</th>
+                  <th class="no-print">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-prot"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: NO CONFORMIDADES (NCR) -->
+      <section id="sec-ncr" class="section">
+        <div class="card">
+          <h2>Registro de No Conformidades (NCR) y Acciones Correctivas</h2>
+          <form id="form-ncr" onsubmit="saveNcr(event)">
+            <input type="hidden" id="ncr-id" />
+            <div class="grid-form">
+              <label>Código NCR*
+                <input type="text" id="n-cod" placeholder="Ej. NCR-003" required />
+              </label>
+              <label>Torre / Frente
+                <input type="text" id="n-torre" placeholder="Ej. T-004" />
+              </label>
+              <label>Severidad
+                <select id="n-sev">
+                  <option value="Menor">Menor</option>
+                  <option value="Mayor">Mayor</option>
+                  <option value="Crítica">Crítica</option>
+                </select>
+              </label>
+              <label>Estado
+                <select id="n-est">
+                  <option value="Abierta">Abierta</option>
+                  <option value="En cierre">En cierre</option>
+                  <option value="Cerrada">Cerrada</option>
+                </select>
+              </label>
+              <label>Fecha Detección
+                <input type="date" id="n-fecha" />
+              </label>
+            </div>
+            <label style="margin-top:10px;">Descripción del Hallazgo
+              <textarea id="n-desc" placeholder="Describe qué no cumple con especificaciones o planos..."></textarea>
+            </label>
+            <label style="margin-top:10px;">Acción Correctiva / Disposición
+              <textarea id="n-accion" placeholder="Reproceso, reparación, rechazo de material, responsable y plazo..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Guardar NCR</button>
+              <button type="button" class="secondary" onclick="resetNcrForm()">Limpiar</button>
+              <span class="status-msg" id="msg-ncr"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Listado de No Conformidades</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NCR</th>
+                  <th>Torre</th>
+                  <th>Severidad</th>
+                  <th>Estado</th>
+                  <th>Fecha</th>
+                  <th>Hallazgo</th>
+                  <th>Acción Correctiva</th>
+                  <th class="no-print">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ncr"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: CONFIGURACIÓN Y RESPALDOS -->
+      <section id="sec-config" class="section">
+        <div class="card">
+          <h2>Datos del Proyecto y Jefatura de Calidad</h2>
+          <div class="grid-form">
+            <label>Nombre del Proyecto / Línea de Transmisión
+              <input type="text" id="cfg-proy" placeholder="Ej. Línea de Transmisión 220 kV..." />
+            </label>
+            <label>Contratista / Empresa
+              <input type="text" id="cfg-emp" placeholder="Ej. Acciona" />
+            </label>
+            <label>Jefa de Calidad (QA/QC)
+              <input type="text" id="cfg-jefa" placeholder="Nombre de la Jefa de Calidad" />
+            </label>
+            <label>Tramo / Sector
+              <input type="text" id="cfg-tramo" placeholder="Ej. Tramo 1 / Subestación..." />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button onclick="saveConfig()">Guardar Datos del Proyecto</button>
+            <span class="status-msg" id="msg-cfg"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Compartir y Sincronizar Datos entre Dispositivos</h2>
+          <p style="margin-top:0; color:var(--muted); font-size:0.9rem;">
+            Cada dispositivo guarda los registros en su propio navegador. Para pasar datos de un celular o tablet a tu laptop (o viceversa), exporta un archivo <strong>.JSON</strong> aquí y luego impórtalo en el otro equipo.
+          </p>
+          <div class="form-actions">
+            <button class="secondary" onclick="exportJSON()">Descargar Respaldo (.JSON)</button>
+            <label class="btn secondary" style="cursor:pointer;">
+              Importar Respaldo (.JSON)
+              <input type="file" accept=".json,application/json" onchange="importJSON(event)" style="display:none;" />
+            </label>
+            <button class="danger" onclick="clearAllData()">Borrar Todos los Datos</button>
+          </div>
+          <p class="status-msg" id="msg-sync" style="margin-top:10px;"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gridqa_transmision_v1";
+
+    const defaultData = {
+      config: {
+        proy: "Proyecto Línea de Transmisión — Torres de Alta Tensión",
+        emp: "Acciona",
+        jefa: "Jefatura de Calidad",
+        tramo: "General"
+      },
+      torres: [
+        {
+          id: "t-1",
+          codigo: "T-001",
+          tipo: "Suspensión",
+          etapa: "Vaciado de Concreto",
+          fc: "210",
+          estado: "En proceso",
+          fecha: new Date().toISOString().slice(0, 10),
+          obs: "Verificación de plantilla, parrilla y recubrimiento previa al vaciado."
+        }
+      ],
+      protocolos: [
+        {
+          id: "p-1",
+          num: "PRO-001",
+          torre: "T-001",
+          esp: "Acero de Refuerzo",
+          res: "Aprobado",
+          fecha: new Date().toISOString().slice(0, 10),
+          resp: "Control de Calidad",
+          notas: "Espaciamiento y traslapes conformes a plano."
+        }
+      ],
+      ncr: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          config: { ...defaultData.config, ...(parsed.config || {}) },
+          torres: Array.isArray(parsed.torres) ? parsed.torres : [],
+          protocolos: Array.isArray(parsed.protocolos) ? parsed.protocolos : [],
+          ncr: Array.isArray(parsed.ncr) ? parsed.ncr : []
+        };
+      } catch (e) {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + tabName).classList.add("active");
+      document.querySelectorAll("nav button.nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function flashMsg(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      setTimeout(() => { el.textContent = ""; }, 3500);
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function badgeFor(val) {
+      const v = String(val || "").toLowerCase();
+      if (v.includes("aprob") || v.includes("cerrad") || v.includes("completad")) return `<span class="badge b-ok">${esc(val)}</span>`;
+      if (v.includes("rechaz") || v.includes("crít") || v.includes("abiert")) return `<span class="badge b-danger">${esc(val)}</span>`;
+      if (v.includes("observ") || v.includes("mayor") || v.includes("cierre")) return `<span class="badge b-warn">${esc(val)}</span>`;
+      return `<span class="badge b-info">${esc(val)}</span>`;
+    }
+
+    // TORRES
+    function saveTorre(e) {
+      e.preventDefault();
+      const id = document.getElementById("torre-id").value || ("t-" + Date.now());
+      const item = {
+        id,
+        codigo: document.getElementById("t-codigo").value.trim(),
+        tipo: document.getElementById("t-tipo").value.trim(),
+        etapa: document.getElementById("t-etapa").value,
+        fc: document.getElementById("t-fc").value.trim(),
+        estado: document.getElementById("t-estado").value,
+        fecha: document.getElementById("t-fecha").value,
+        obs: document.getElementById("t-obs").value.trim()
+      };
+      const idx = state.torres.findIndex(x => x.id === id);
+      if (idx >= 0) state.torres[idx] = item;
+      else state.torres.unshift(item);
+      saveState();
+      resetTorreForm();
+      flashMsg("msg-torre", "Torre guardada correctamente.");
+    }
+
+    function editTorre(id) {
+      const t = state.torres.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("torre-id").value = t.id;
+      document.getElementById("t-codigo").value = t.codigo;
+      document.getElementById("t-tipo").value = t.tipo;
+      document.getElementById("t-etapa").value = t.etapa;
+      document.getElementById("t-fc").value = t.fc;
+      document.getElementById("t-estado").value = t.estado;
+      document.getElementById("t-fecha").value = t.fecha;
+      document.getElementById("t-obs").value = t.obs;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteTorre(id) {
+      if (!confirm("¿Eliminar este registro de torre?")) return;
+      state.torres = state.torres.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function resetTorreForm() {
+      document.getElementById("form-torre").reset();
+      document.getElementById("torre-id").value = "";
+    }
+
+    function renderTorres() {
+      const q = (document.getElementById("buscar-torre")?.value || "").toLowerCase().trim();
+      const rows = state.torres.filter(t =>
+        !q ||
+        t.codigo.toLowerCase().includes(q) ||
+        t.etapa.toLowerCase().includes(q) ||
+        t.tipo.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById("tbody-torres");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted);">No hay torres registradas con ese filtro.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(t => `
+        <tr>
+          <td><strong>${esc(t.codigo)}</strong></td>
+          <td>${esc(t.tipo)}</td>
+          <td>${esc(t.etapa)}</td>
+          <td>${esc(t.fc)}</td>
+          <td>${badgeFor(t.estado)}</td>
+          <td>${esc(t.fecha)}</td>
+          <td>${esc(t.obs)}</td>
+          <td class="no-print">
+            <button class="secondary small" onclick="editTorre('${esc(t.id)}')">Editar</button>
+            <button class="danger small" onclick="deleteTorre('${esc(t.id)}')">Borrar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // PROTOCOLOS
+    function saveProt(e) {
+      e.preventDefault();
+      const id = document.getElementById("prot-id").value || ("p-" + Date.now());
+      const item = {
+        id,
+        num: document.getElementById("p-num").value.trim(),
+        torre: document.getElementById("p-torre").value.trim(),
+        esp: document.getElementById("p-esp").value,
+        res: document.getElementById("p-res").value,
+        fecha: document.getElementById("p-fecha").value,
+        resp: document.getElementById("p-resp").value.trim(),
+        notas: document.getElementById("p-notas").value.trim()
+      };
+      const idx = state.protocolos.findIndex(x => x.id === id);
+      if (idx >= 0) state.protocolos[idx] = item;
+      else state.protocolos.unshift(item);
+      saveState();
+      resetProtForm();
+      flashMsg("msg-prot", "Protocolo guardado.");
+    }
+
+    function editProt(id) {
+      const p = state.protocolos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("prot-id").value = p.id;
+      document.getElementById("p-num").value = p.num;
+      document.getElementById("p-torre").value = p.torre;
+      document.getElementById("p-esp").value = p.esp;
+      document.getElementById("p-res").value = p.res;
+      document.getElementById("p-fecha").value = p.fecha;
+      document.getElementById("p-resp").value = p.resp;
+      document.getElementById("p-notas").value = p.notas;
+    }
+
+    function deleteProt(id) {
+      if (!confirm("¿Eliminar este protocolo?")) return;
+      state.protocolos = state.protocolos.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function resetProtForm() {
+      document.getElementById("form-prot").reset();
+      document.getElementById("prot-id").value = "";
+    }
+
+    function renderProt() {
+      const tbody = document.getElementById("tbody-prot");
+      if (!state.protocolos.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted);">Aún no hay protocolos registrados.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.protocolos.map(p => `
+        <tr>
+          <td><strong>${esc(p.num)}</strong></td>
+          <td>${esc(p.torre)}</td>
+          <td>${esc(p.esp)}</td>
+          <td>${badgeFor(p.res)}</td>
+          <td>${esc(p.fecha)}</td>
+          <td>${esc(p.resp)}</td>
+          <td>${esc(p.notas)}</td>
+          <td class="no-print">
+            <button class="secondary small" onclick="editProt('${esc(p.id)}')">Editar</button>
+            <button class="danger small" onclick="deleteProt('${esc(p.id)}')">Borrar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // NCR
+    function saveNcr(e) {
+      e.preventDefault();
+      const id = document.getElementById("ncr-id").value || ("n-" + Date.now());
+      const item = {
+        id,
+        cod: document.getElementById("n-cod").value.trim(),
+        torre: document.getElementById("n-torre").value.trim(),
+        sev: document.getElementById("n-sev").value,
+        est: document.getElementById("n-est").value,
+        fecha: document.getElementById("n-fecha").value,
+        desc: document.getElementById("n-desc").value.trim(),
+        accion: document.getElementById("n-accion").value.trim()
+      };
+      const idx = state.ncr.findIndex(x => x.id === id);
+      if (idx >= 0) state.ncr[idx] = item;
+      else state.ncr.unshift(item);
+      saveState();
+      resetNcrForm();
+      flashMsg("msg-ncr", "NCR guardada.");
+    }
+
+    function editNcr(id) {
+      const n = state.ncr.find(x => x.id === id);
+      if (!n) return;
+      document.getElementById("ncr-id").value = n.id;
+      document.getElementById("n-cod").value = n.cod;
+      document.getElementById("n-torre").value = n.torre;
+      document.getElementById("n-sev").value = n.sev;
+      document.getElementById("n-est").value = n.est;
+      document.getElementById("n-fecha").value = n.fecha;
+      document.getElementById("n-desc").value = n.desc;
+      document.getElementById("n-accion").value = n.accion;
+    }
+
+    function deleteNcr(id) {
+      if (!confirm("¿Eliminar esta NCR?")) return;
+      state.ncr = state.ncr.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function resetNcrForm() {
+      document.getElementById("form-ncr").reset();
+      document.getElementById("ncr-id").value = "";
+    }
+
+    function renderNcr() {
+      const tbody = document.getElementById("tbody-ncr");
+      if (!state.ncr.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted);">No hay no conformidades registradas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.ncr.map(n => `
+        <tr>
+          <td><strong>${esc(n.cod)}</strong></td>
+          <td>${esc(n.torre)}</td>
+          <td>${badgeFor(n.sev)}</td>
+          <td>${badgeFor(n.est)}</td>
+          <td>${esc(n.fecha)}</td>
+          <td>${esc(n.desc)}</td>
+          <td>${esc(n.accion)}</td>
+          <td class="no-print">
+            <button class="secondary small" onclick="editNcr('${esc(n.id)}')">Editar</button>
+            <button class="danger small" onclick="deleteNcr('${esc(n.id)}')">Borrar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // CONFIG & SYNC
+    function saveConfig() {
+      state.config = {
+        proy: document.getElementById("cfg-proy").value.trim() || defaultData.config.proy,
+        emp: document.getElementById("cfg-emp").value.trim() || defaultData.config.emp,
+        jefa: document.getElementById("cfg-jefa").value.trim() || defaultData.config.jefa,
+        tramo: document.getElementById("cfg-tramo").value.trim() || defaultData.config.tramo
+      };
+      saveState();
+      flashMsg("msg-cfg", "Datos del proyecto guardados.");
+    }
+
+    function renderConfig() {
+      document.getElementById("cfg-proy").value = state.config.proy;
+      document.getElementById("cfg-emp").value = state.config.emp;
+      document.getElementById("cfg-jefa").value = state.config.jefa;
+      document.getElementById("cfg-tramo").value = state.config.tramo;
+      document.getElementById("hdr-proyecto").textContent = state.config.proy;
+      document.getElementById("hdr-sub").textContent =
+        `${state.config.emp} · Jefa de Calidad: ${state.config.jefa} · Tramo: ${state.config.tramo}`;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      downloadBlob(blob, `GridQA_Respaldo_${new Date().toISOString().slice(0, 10)}.json`);
+      flashMsg("msg-sync", "Respaldo .JSON descargado.");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            config: { ...defaultData.config, ...(parsed.config || {}) },
+            torres: Array.isArray(parsed.torres) ? parsed.torres : [],
+            protocolos: Array.isArray(parsed.protocolos) ? parsed.protocolos : [],
+            ncr: Array.isArray(parsed.ncr) ? parsed.ncr : []
+          };
+          saveState();
+          flashMsg("msg-sync", "Datos importados correctamente desde el respaldo.");
+        } catch (err) {
+          flashMsg("msg-sync", "Error: el archivo seleccionado no es un respaldo JSON válido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function exportCSV() {
+      const lines = [["Tipo", "Codigo_o_Torre", "Detalle_1", "Estado_o_Resultado", "Fecha", "Notas"]];
+      state.torres.forEach(t => lines.push(["Torre", t.codigo, `${t.tipo} - ${t.etapa}`, t.estado, t.fecha, t.obs]));
+      state.protocolos.forEach(p => lines.push(["Protocolo", `${p.num} (${p.torre})`, p.esp, p.res, p.fecha, p.notas]));
+      state.ncr.forEach(n => lines.push(["NCR", `${n.cod} (${n.torre})`, n.sev, n.est, n.fecha, `${n.desc} | ${n.accion}`]));
+      const csv = lines.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+      downloadBlob(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }),
+        `GridQA_Reporte_${new Date().toISOString().slice(0, 10)}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllData() {
+      if (!confirm("¿Borrar todos los registros y restaurar valores iniciales?")) return;
+      state = structuredClone(defaultData);
+      saveState();
+      flashMsg("msg-sync", "Datos reiniciados.");
+    }
+
+    function renderKPIs() {
+      document.getElementById("kpi-torres").textContent = state.torres.length;
+      document.getElementById("kpi-aprob").textContent =
+        state.protocolos.filter(p => p.res === "Aprobado").length;
+      document.getElementById("kpi-ncr").textContent =
+        state.ncr.filter(n => n.est !== "Cerrada").length;
+      document.getElementById("kpi-hitos").textContent =
+        state.torres.length + state.protocolos.length + state.ncr.length;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTorres();
+      renderProt();
+      renderNcr();
+      renderConfig();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
